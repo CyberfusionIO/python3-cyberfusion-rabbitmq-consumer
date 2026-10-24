@@ -295,6 +295,17 @@ class Handler(HandlerBase):
         return "22.0"
 ```
 
+## Running handlers as a user
+
+Every handler runs as a user.
+
+The user is determined in this order:
+
+1. User specified in request, or on exchange: the user returned by the handler's `user()` method. The default `user()` method sets it to `request.user`, if the request model has a `user` field.
+2. Default user per exchange: `default_user` on the exchange, in the config file.
+3. Default user for all exchanges: `default_user` at the top level of the config file (applies to all exchanges).
+4. `root`
+
 # Executing RPC requests
 
 When the RabbitMQ consumer runs, it will handle RPC requests.

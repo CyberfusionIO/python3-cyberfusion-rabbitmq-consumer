@@ -1,4 +1,5 @@
 """Classes for processing RPC requests."""
+
 import pwd
 import subprocess
 import json
@@ -133,6 +134,16 @@ class Processor:
 
             raise
 
+    def get_exchange_default_user(self) -> Optional[str]:
+        """Get default user of exchange that the request was published to."""
+        for exchange in self.rabbitmq.virtual_host_config.exchanges:
+            if exchange.name != self.method.exchange:
+                continue
+
+            return exchange.default_user
+
+        return None
+
     def get_runtime_directory(self) -> str:
         return os.path.join(
             os.path.sep, "run", f"rabbitmq-consumer-{self.rabbitmq.virtual_host_name}"
@@ -169,6 +180,9 @@ class Processor:
                 response_file = os.path.join(runtime_directory, name)
 
                 user = self.handler.user(self.request)
+
+                if not user:
+                    user = self.get_exchange_default_user()
 
                 if not user:
                     user = self.rabbitmq.config.default_user

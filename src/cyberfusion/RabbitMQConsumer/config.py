@@ -49,6 +49,7 @@ class Exchange:
 
     name: str
     type: ExchangeType
+    default_user: str | None = None
 
 
 @dataclass
@@ -123,7 +124,11 @@ class Config:
                 "exchanges"
             ].items():
                 exchanges.append(
-                    Exchange(name=exchange_name, type=exchange_properties["type"])
+                    Exchange(
+                        name=exchange_name,
+                        type=exchange_properties["type"],
+                        default_user=exchange_properties.get("default_user"),
+                    )
                 )
 
             # Get arguments
