@@ -8,6 +8,8 @@ server:
   port: 5812
   ssl: false
 
+default_user: root
+
 virtual_hosts:
   test:
     # Free-form. This allows callers (making RPC requests) to route requests to
@@ -25,3 +27,4 @@ virtual_hosts:
         # For more information about exchange types, see:
         # https://www.rabbitmq.com/tutorials/amqp-concepts#exchanges
         type: direct
+        default_user: nobody

@@ -8,8 +8,6 @@ server:
   port: 5671
   ssl: true
 
-# Exchange handlers are run as this user, if the handler does not allow specifying
-# a user, or if the specified user was set to `null`
 default_user: root
 
 # Resource limits per RPC request
@@ -27,6 +25,7 @@ virtual_hosts:
     exchanges:
       fx_test:
         command: test
+        default_user: nobody
   test2:
     queue: test
     exchanges:
