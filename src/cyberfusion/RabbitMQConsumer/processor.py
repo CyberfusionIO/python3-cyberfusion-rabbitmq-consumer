@@ -77,6 +77,8 @@ class Processor:
         self.log_server_client = log_server_client
         self.decrypted_values = decrypted_values
 
+        self.rpc_request_logged = False
+
         self.handler = module.Handler()
 
         # Add value of lock attribute to locks
@@ -161,14 +163,21 @@ class Processor:
                     self._prefix_message("Shipping RPC request to log server...")
                 )
 
-                self.log_server_client.log_rpc_request(
+                self.rpc_request_logged = self.log_server_client.log_rpc_request(
                     correlation_id=self.properties.correlation_id,
                     request_payload=request_payload,
                     decrypted_values=self.decrypted_values,
                     exchange_name=self.method.exchange,
                 )
 
-                logger.info(self._prefix_message("Shipped RPC request to log server"))
+                if self.rpc_request_logged:
+                    logger.info(
+                        self._prefix_message("Shipped RPC request to log server")
+                    )
+                else:
+                    logger.warning(
+                        self._prefix_message("Failed to ship RPC request to log server")
+                    )
 
             if not self.rabbitmq.config.mock:
                 logger.info(self._prefix_message("Calling RPC handler..."))
@@ -361,16 +370,21 @@ Stderr: {e.stderr}
             )
         )
 
-        if self.log_server_client:
+        if self.log_server_client and self.rpc_request_logged:
             logger.info(self._prefix_message("Shipping RPC response to log server..."))
 
-            self.log_server_client.log_rpc_response(
+            rpc_response_logged = self.log_server_client.log_rpc_response(
                 correlation_id=self.properties.correlation_id,
                 response_payload=body.model_dump(mode="json"),
                 traceback=traceback,
             )
 
-            logger.info(self._prefix_message("Shipped RPC response to log server"))
+            if rpc_response_logged:
+                logger.info(self._prefix_message("Shipped RPC response to log server"))
+            else:
+                logger.warning(
+                    self._prefix_message("Failed to ship RPC response to log server")
+                )
 
     def _acknowledge(self) -> None:
         """Acknowledge message."""
