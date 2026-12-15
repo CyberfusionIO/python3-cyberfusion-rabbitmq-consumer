@@ -39,19 +39,28 @@ class LogServerClient:
 
         return session
 
-    @staticmethod
-    def handle_request(request: requests.models.Response) -> None:
+    def _post(self, path: str, payload: dict) -> None:
+        """Post to log server.
+
+        Failures are logged, not raised: the RPC call must not fail because
+        the log server is unavailable.
+        """
+        url = join_url_parts(self.base_url, path)
+
         try:
-            request.raise_for_status()
-        except requests.exceptions.HTTPError as e:
+            response = self.session.post(url, json=payload)
+            response.raise_for_status()
+        except requests.exceptions.RequestException as e:
             logger.warning(
-                "HTTP %s error on %s: %s",
-                e.response.status_code,
-                e.request.url,
-                e.response.text,
+                "Request on %s failed: %s. Response: %s",
+                url,
+                e,
+                e.response.text if e.response is not None else None,
             )
 
-        logger.debug("HTTP request on %s succeeded: %s", request.url, request.text)
+            return
+
+        logger.debug("HTTP request on %s succeeded: %s", url, response.text)
 
     def log_rpc_request(
         self,
@@ -67,9 +76,9 @@ class LogServerClient:
         for decrypted_value in decrypted_values:
             request_payload[decrypted_value] = "*****"
 
-        request = self.session.post(
-            join_url_parts(self.base_url, "rpc-requests"),
-            json={
+        self._post(
+            "rpc-requests",
+            {
                 "correlation_id": correlation_id,
                 "request_payload": request_payload,
                 "virtual_host_name": self.rabbitmq.virtual_host_name,
@@ -80,19 +89,15 @@ class LogServerClient:
             },
         )
 
-        self.handle_request(request)
-
     def log_rpc_response(
         self, *, correlation_id: str, response_payload: dict, traceback: Optional[str]
     ) -> None:
         """Log RPC response."""
-        request = self.session.post(
-            join_url_parts(self.base_url, "rpc-responses"),
-            json={
+        self._post(
+            "rpc-responses",
+            {
                 "correlation_id": correlation_id,
                 "response_payload": response_payload,
                 "traceback": traceback,
             },
         )
-
-        self.handle_request(request)
