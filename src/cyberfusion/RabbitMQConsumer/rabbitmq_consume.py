@@ -157,6 +157,10 @@ def callback(
 
     global threads
 
+    # Remove finished threads from list. Otherwise, their stacks are not freed.
+
+    threads[:] = [t for t in threads if t.is_alive()]
+
     threads.append(thread)
 
 

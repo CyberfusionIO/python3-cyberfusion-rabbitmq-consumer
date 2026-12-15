@@ -1,3 +1,9 @@
+python3-cyberfusion-rabbitmq-consumer (3.5.1) UNRELEASED; urgency=low
+
+  - Fix memory leak: drop finished threads, so their stacks are freed
+
+ -- William Edwards <wedwards@cyberfusion.nl>  Thu, 22 Oct 2026 01:41:00 +0200
+
 python3-cyberfusion-rabbitmq-consumer (3.5) unstable; urgency=low
 
   - Allow setting per-exchange default user
