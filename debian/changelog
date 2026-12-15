@@ -3,6 +3,7 @@ python3-cyberfusion-rabbitmq-consumer (3.5.1) UNRELEASED; urgency=low
   - Fix memory leak: drop finished threads, so their stacks are freed
   - Retry POST log server requests
   - Run the RPC call when the log server is unavailable
+  - Don't ship RPC response to log server if shipping RPC request failed
 
  -- William Edwards <wedwards@cyberfusion.nl>  Thu, 22 Oct 2026 01:41:00 +0200
 

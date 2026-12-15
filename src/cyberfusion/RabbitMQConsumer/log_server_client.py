@@ -39,8 +39,8 @@ class LogServerClient:
 
         return session
 
-    def _post(self, path: str, payload: dict) -> None:
-        """Post to log server.
+    def _post(self, path: str, payload: dict) -> bool:
+        """Post to log server. Return whether it succeeded.
 
         Failures are logged, not raised: the RPC call must not fail because
         the log server is unavailable.
@@ -58,9 +58,11 @@ class LogServerClient:
                 e.response.text if e.response is not None else None,
             )
 
-            return
+            return False
 
         logger.debug("HTTP request on %s succeeded: %s", url, response.text)
+
+        return True
 
     def log_rpc_request(
         self,
@@ -69,14 +71,14 @@ class LogServerClient:
         request_payload: dict,
         decrypted_values: List[str],
         exchange_name: str,
-    ) -> None:
-        """Log RPC request."""
+    ) -> bool:
+        """Log RPC request. Return whether it succeeded."""
         request_payload = request_payload.copy()
 
         for decrypted_value in decrypted_values:
             request_payload[decrypted_value] = "*****"
 
-        self._post(
+        return self._post(
             "rpc-requests",
             {
                 "correlation_id": correlation_id,
@@ -91,9 +93,9 @@ class LogServerClient:
 
     def log_rpc_response(
         self, *, correlation_id: str, response_payload: dict, traceback: Optional[str]
-    ) -> None:
-        """Log RPC response."""
-        self._post(
+    ) -> bool:
+        """Log RPC response. Return whether it succeeded."""
+        return self._post(
             "rpc-responses",
             {
                 "correlation_id": correlation_id,
