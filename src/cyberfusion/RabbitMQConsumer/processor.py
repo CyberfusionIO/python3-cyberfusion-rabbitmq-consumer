@@ -308,7 +308,7 @@ Stderr: {e.stderr}
             # are not visible to the main thread. Therefore, any unhandled exception
             # is logged here.
 
-            logger.exception("Unhandled exception occurred")
+            logger.exception(self._prefix_message("Unhandled exception occurred"))
 
             # Send RPC response
 
