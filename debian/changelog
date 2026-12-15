@@ -1,12 +1,13 @@
-python3-cyberfusion-rabbitmq-consumer (3.5.1) UNRELEASED; urgency=low
+python3-cyberfusion-rabbitmq-consumer (3.6) unstable; urgency=low
 
   - Fix memory leak: drop finished threads, so their stacks are freed
   - Retry POST log server requests
   - Run the RPC call when the log server is unavailable
   - Don't ship RPC response to log server if shipping RPC request failed
   - Prefix unhandled exception log with exchange and correlation ID
+  - Ship capabilities file
 
- -- William Edwards <wedwards@cyberfusion.nl>  Thu, 22 Oct 2026 01:41:00 +0200
+ -- William Edwards <wedwards@cyberfusion.nl>  Tue, 15 Dec 2026 11:33:00 +0200
 
 python3-cyberfusion-rabbitmq-consumer (3.5) unstable; urgency=low
 
